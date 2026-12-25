@@ -13,6 +13,9 @@ the signing identity itself is in [signing.md](signing.md).
 It builds a Release `Tinycast.app` signed with `Tinycast Self-Signed` and packs it with
 `Scripts/make-dmg.sh`, which CI uses too. Official per-channel releases are built by CI, below.
 
+In this fork the Release app is `Tinycast T3.app`, and every workflow that releases, mirrors, deploys or
+comments checks for the upstream repository first, so none of them runs here.
+
 The DMG opens as a styled install window: the Applications folder on the left, the app on the right
 and an arrow between them. `make-dmg.sh` mounts a writable image, and `Scripts/dmg-layout.swift`
 draws the background and writes the volume's `.DS_Store` directly, so packaging never scripts

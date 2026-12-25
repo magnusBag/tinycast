@@ -204,6 +204,13 @@ enum T3Sample {
         return items
     }
 
+    static func change(_ value: String) throws -> (Int, T3StreamItem.Change) {
+        guard case .change(let sequence, let change) = try #require(items(value).first) else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+        return (sequence, change)
+    }
+
     static func state(_ values: String...) throws -> T3ThreadState {
         var state = T3ThreadState()
         for value in values {

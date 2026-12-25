@@ -76,7 +76,7 @@ extension T3CodeSuite {
 
     struct Frames {
         @Test func exitsAreToldApart() throws {
-            func exit(_ json: String) throws -> T3Exit? {
+            func ending(_ json: String) throws -> T3Exit? {
                 guard
                     case .exit(_, let exit)? = try T3Frame.decode(
                         #"{"_tag":"Exit","requestId":"2","exit":\#(json)}"#
@@ -84,11 +84,11 @@ extension T3CodeSuite {
                 else { return nil }
                 return exit
             }
-            #expect(try exit(#"{"_tag":"Success","value":{"sequence":4}}"#) == .success)
+            #expect(try ending(#"{"_tag":"Success","value":{"sequence":4}}"#) == .success)
             #expect(
-                try exit(#"{"_tag":"Failure","cause":[{"_tag":"Fail","error":{"message":"No"}}]}"#)
+                try ending(#"{"_tag":"Failure","cause":[{"_tag":"Fail","error":{"message":"No"}}]}"#)
                     == .refused("No"))
-            #expect(try exit(#"{"_tag":"Failure","cause":[{"_tag":"Die","defect":"boom"}]}"#) == .lost)
+            #expect(try ending(#"{"_tag":"Failure","cause":[{"_tag":"Die","defect":"boom"}]}"#) == .lost)
         }
 
         @Test func unknownFramesOnlyProveLife() throws {
@@ -133,8 +133,7 @@ extension T3CodeSuite {
         @Test func textGrowsWhereItBelongs() throws {
             var state = try T3Sample.state(
                 T3Sample.snapshot(messages: [T3Sample.message("a", "Hé 👋", streaming: true)]))
-            let good = try T3Sample.items(T3Sample.delta(11, "a", offset: 5, " there"))
-            guard case .change(let sequence, let change)? = good.first else { return }
+            let (sequence, change) = try T3Sample.change(T3Sample.delta(11, "a", offset: 5, " there"))
             let outcome = state.apply(change, sequence: sequence)
             #expect(outcome == .applied)
             #expect(state.messages.first?.text == "Hé 👋 there")
@@ -142,9 +141,7 @@ extension T3CodeSuite {
             let repeated = state.apply(change, sequence: sequence)
             #expect(repeated == .duplicate)
             #expect(state.messages.first?.text == "Hé 👋 there")
-            guard
-                case .change(_, let gap)? = try T3Sample.items(T3Sample.delta(12, "a", offset: 90, "x")).first
-            else { return }
+            let (_, gap) = try T3Sample.change(T3Sample.delta(12, "a", offset: 90, "x"))
             let gapped = state.apply(gap, sequence: 12)
             #expect(gapped == .outOfStep)
         }
