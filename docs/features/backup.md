@@ -36,7 +36,7 @@ forgotten.
 - **The file carries a format version and a reader accepts only its own.** That is a guard, not a
   migration: the comparison is `==`, so an older and a newer file fail identically and by the same
   statement. Writing it any other way is the first line of a backup-format migration, and there is none.
-- **Custom quick actions, chat presets, AI chat history, MCP servers, dictation, Keychain material
+- **Custom quick actions, chat presets, AI chat history, MCP servers, the T3 Code pairing, dictation, Keychain material
   and anything in `Caches` never travel.** A custom action and a preset follow their own features'
   invariants ([quick-actions.md](quick-actions.md), [ai.md](ai.md)); chat history and API keys stay
   on the Mac that had them; a cache regenerates on its own. `BackupExclusion` lists each in the

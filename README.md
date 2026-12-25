@@ -7,6 +7,13 @@
   A native macOS launcher built for productivity. Fast, lightweight, and open source.
 </p>
 
+> [!NOTE]
+> This is a modified fork of [Tinycast](https://github.com/abue-ammar/tinycast) by Abue Ammar, changed
+> since December 2026 and under the same AGPL-3.0 license. It adds a
+> [chat with a thread on your own T3 Code server](docs/features/t3-code.md). A release build is named
+> **Tinycast T3**, has its own bundle ID and data, and never updates itself, so it runs beside the
+> original. The links, downloads and Homebrew casks below are for the original app.
+
 <p align="center">
   <a href="https://tinycast.dev"><strong>Website</strong></a> ·
   <a href="#install"><strong>Install</strong></a> ·

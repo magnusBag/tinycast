@@ -3,7 +3,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         appleShortcuts,
         fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, notes, calendar,
         emoji,
-        dictation, ai, quickActions, extensions, permissions, backup, about
+        dictation, ai, t3Code, quickActions, extensions, permissions, backup, about
     /// The case, never an index: a selectable `List` flattens section and row IDs together.
     var id: Self { self }
 
@@ -35,6 +35,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .emoji: "emoji"
         case .dictation: "dictation"
         case .ai: "ai"
+        case .t3Code: "t3-code"
         case .quickActions: "quick-actions"
         case .extensions: "extensions"
         case .permissions: "permissions"
@@ -56,6 +57,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .widgets: return String(localized: "Widgets")
         case .fallbacks: return String(localized: "Fallbacks")
         case .ai: return String(localized: "AI")
+        case .t3Code: return "T3 Code"
         case .quickActions: return String(localized: "Quick Actions")
         case .extensions: return String(localized: "Extensions")
         case .dictation: return String(localized: "Dictation")
@@ -86,6 +88,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .widgets: return "rectangle.3.group.fill"
         case .fallbacks: return "arrow.turn.down.right"
         case .ai: return "sparkles"
+        case .t3Code: return "ellipsis.message.fill"
         case .quickActions: return "wand.and.sparkles"
         case .extensions: return "puzzlepiece.extension.fill"
         case .dictation: return "waveform"
@@ -115,7 +118,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .systemActions, .emoji: return .orange
         case .calendar: return .red
         case .appleShortcuts, .dictation: return .pink
-        case .ai: return .purple
+        case .ai, .t3Code: return .purple
         case .clipboard, .quickActions, .widgets: return .indigo
         case .snippets: return .brown
         }
@@ -149,7 +152,7 @@ enum SettingsSection: CaseIterable, Identifiable {
             // Everyday tools first; AI is an opt-in extra.
             return [
                 .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .notes,
-                .calendar, .emoji, .dictation, .ai, .quickActions, .extensions
+                .calendar, .emoji, .dictation, .ai, .t3Code, .quickActions, .extensions
             ]
         case .advanced: return [.backup, .about]
         }

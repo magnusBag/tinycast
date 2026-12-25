@@ -411,6 +411,7 @@ extension View {
             .environment(core.calendarStore)
             .environment(core.aiSettings)
             .environment(core.mcpSettings)
+            .environment(core.t3ChatSettings)
             .environment(core.quickActionSettings)
             .environment(core.customQuickActions)
             .environment(core.chatPresets)

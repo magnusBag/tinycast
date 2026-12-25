@@ -18,6 +18,7 @@ struct SettingsDetailView: View {
             case .widgets: WidgetsSettingsView()
             case .fallbacks: FallbacksSettingsView()
             case .ai: AISettingsView()
+            case .t3Code: T3SettingsView()
             case .quickActions: QuickActionsSettingsView()
             case .extensions: ExtensionsSettingsView()
             case .dictation: DictationSettingsView()

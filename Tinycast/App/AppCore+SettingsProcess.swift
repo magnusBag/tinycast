@@ -54,6 +54,7 @@ extension AppCore {
         aiSettings.reload()
         quickActionSettings.reload()
         mcpSettings.reload()
+        t3ChatSettings.reload()
         aliases.reload()
         visibility.reload()
         favorites.reload()

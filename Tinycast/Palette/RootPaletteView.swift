@@ -134,6 +134,8 @@ struct RootPaletteView: View {
             return ChatHistoryScreen(
                 history: core.chatHistory, chat: quickAI, coordinator: core.quickAICoordinator,
                 vm: vm, openActions: openActions, metrics: metrics)
+        case .t3Chat:
+            return core.t3ChatCoordinator.screen(vm: vm)
         case .dictionary:
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
         case .extensionCommand:

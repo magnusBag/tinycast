@@ -343,6 +343,7 @@ Tinycast/
     Calculator/     palette, history, preferences and exchange-rate fetching
     Clipboard/      Model/, Service/, UI/ and Settings/
     Extensions/     Model/, Service/, UI/ and Settings/
+    T3Code/         Model/, Service/, UI/ and Settings/, only in this fork
     WindowManagement/
                     shared placement and window access, Layouts/ and Rooms/
     …               one directory per feature

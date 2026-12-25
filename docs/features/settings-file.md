@@ -23,7 +23,7 @@ in `Features/Settings/` (`Model/`, `Service/`, `SettingsFileSchema.swift`), the 
   record's field left out or of the wrong type keeps its value, and `null` clears it.
 - **Imports preserve hand formatting.** Tinycast reads the file without rewriting it.
 - **Content and machine state never enter it.** Notes, snippets, custom commands, quicklinks, MCP
-  servers and AI connections stay where they are (the file can say which folder notes and snippets
+  servers, the T3 Code pairing and AI connections stay where they are (the file can say which folder notes and snippets
   live in, never what is in them), as do the palette's position, the shortcuts and aliases of
   content and Apple Shortcuts, and what a room learns by being entered.
 
