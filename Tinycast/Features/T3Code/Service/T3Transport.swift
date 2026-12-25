@@ -18,24 +18,23 @@ struct T3NetworkTransport: T3Transport {
     /// A thread's snapshot is one frame, and long threads outgrow the default of 1 MiB.
     private static let largestFrame = 64 << 20
 
-    private let session: URLSession
-
-    init() {
+    /// One per process: a session with a delegate is never released unless it is invalidated.
+    private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
         configuration.timeoutIntervalForRequest = 15
-        session = URLSession(configuration: configuration, delegate: T3RedirectGuard(), delegateQueue: nil)
-    }
+        return URLSession(configuration: configuration, delegate: T3RedirectGuard(), delegateQueue: nil)
+    }()
 
     func response(to request: URLRequest) async throws -> (Data, Int) {
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await Self.session.data(for: request)
         return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
     }
 
     func openSocket(_ request: URLRequest) throws -> any T3Socket {
-        let task = session.webSocketTask(with: request)
+        let task = Self.session.webSocketTask(with: request)
         task.maximumMessageSize = Self.largestFrame
         task.resume()
         return T3NetworkSocket(task: task)
