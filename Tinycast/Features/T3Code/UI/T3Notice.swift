@@ -38,14 +38,14 @@ extension T3Notice where Actions == EmptyView {
 }
 
 extension View {
-    /// Glass, since the transcript scrolls beneath it.
+    /// Glass, since the transcript scrolls beneath it; behind the content, so it keeps its colors.
     func t3Card(_ metrics: InterfaceMetrics) -> some View {
         let shape = RoundedRectangle(cornerRadius: metrics.radius.card, style: .continuous)
         return
             padding(.horizontal, metrics.spacing.lg)
             .padding(.vertical, metrics.spacing.md)
             .background(Theme.Colors.cardFill, in: shape)
-            .glassEffect(.regular, in: shape)
+            .background { Color.clear.glassEffect(.regular, in: shape) }
             .padding(.horizontal, metrics.spacing.lg)
             .padding(.vertical, metrics.spacing.sm)
     }
