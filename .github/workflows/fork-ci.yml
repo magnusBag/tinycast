@@ -1,0 +1,94 @@
+name: Fork CI
+
+# Builds and tests this fork without upstream's secrets. It publishes nothing: builds are run artifacts.
+on:
+  push:
+    branches-ignore: ["dependabot/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.repository != 'abue-ammar/tinycast'
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+      - name: Run the full suite
+        run: |
+          set -o pipefail
+          xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast \
+            -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" -parallel-testing-enabled NO \
+            CODE_SIGN_IDENTITY=- 2>&1 | tee "$RUNNER_TEMP/test.log" |
+            grep -E "error:|warning:|✘|Test run|TEST |Fatal|Testing failed" || true
+          exit "${PIPESTATUS[0]}"
+      - name: Summarize
+        if: always()
+        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Tests.xcresult" | head -c 20000
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-log
+          path: ${{ runner.temp }}/test.log
+
+  lint:
+    if: github.repository != 'abue-ammar/tinycast'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+      - run: command -v swiftlint || brew install swiftlint
+      - run: ./Scripts/lint.sh
+      - run: ./Scripts/format.sh --check
+
+  app:
+    if: github.repository != 'abue-ammar/tinycast'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+      # Ad hoc signed and not notarized, so macOS asks before the first launch.
+      - name: Build the app
+        run: |
+          set -o pipefail
+          xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
+            -destination "platform=macOS,arch=arm64" -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY=- CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 |
+            grep -E "error:|warning:|BUILD " || true
+          exit "${PIPESTATUS[0]}"
+      - name: Check the fork's identity
+        run: |
+          APP="build/DerivedData/Build/Products/Release/Tinycast T3.app"
+          ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
+          if [[ "$ID" == com.abueammar.* ]]; then
+            echo "::error::$ID belongs to upstream, whose updater would replace this app"
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          mkdir -p dist
+          ditto -c -k --keepParent --sequesterRsrc "$APP" "dist/Tinycast-T3.zip"
+          shasum -a 256 dist/Tinycast-T3.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Tinycast-T3
+          path: dist/
+          retention-days: 90

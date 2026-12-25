@@ -26,6 +26,8 @@ env:
 
 jobs:
   build:
+    # Upstream's identity, secrets and channels; a fork must never publish under them.
+    if: github.repository == 'abue-ammar/tinycast'
     runs-on: >-
       ${{ vars.MACOS_FALLBACK == 'groundbox-macos' && github.run_attempt == '2' &&
           github.triggering_actor == 'github-actions[bot]' && 'groundbox-macos' || 'xcode-27' }}

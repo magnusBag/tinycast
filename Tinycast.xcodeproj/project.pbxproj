@@ -743,7 +743,7 @@
 				PROVISIONING_PROFILE_SPECIFIER = "$(TINYCAST_PROVISIONING_PROFILE)";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TINYCAST_PRODUCT_NAME = Tinycast;
+				TINYCAST_PRODUCT_NAME = "Tinycast T3";
 			};
 			name = Release;
 		};
@@ -959,11 +959,11 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 				TINYCAST_APS_ENVIRONMENT = production;
-				TINYCAST_BUNDLE_IDENTIFIER = com.abueammar.tinycast;
+				TINYCAST_BUNDLE_IDENTIFIER = io.github.magnusbag.tinycast;
 				TINYCAST_CLOUDKIT_ENVIRONMENT = Production;
 				TINYCAST_ENTITLEMENTS = Tinycast/Tinycast.entitlements;
 				TINYCAST_PROVISIONING_PROFILE = "";
-				TINYCAST_URL_SCHEME = tinycast;
+				TINYCAST_URL_SCHEME = "tinycast-t3";
 			};
 			name = Release;
 		};
