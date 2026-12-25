@@ -69,6 +69,7 @@ extension UpdatesSuite {
             (String?.some("com.abueammar.tinycast"), ReleaseChannel.stable, true),
             ("com.abueammar.tinycast.beta", .beta, true),
             ("com.abueammar.tinycast.dev", .development, false),
+            ("io.github.magnusbag.tinycast", .development, false),
             (String?.none, .development, false)
         ])
         func bundleIdentitySelectsWhetherAndHowTheAppUpdates(

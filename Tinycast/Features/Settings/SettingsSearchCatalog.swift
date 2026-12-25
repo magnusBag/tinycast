@@ -109,7 +109,7 @@ enum SettingsSearchCatalog {
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
         + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
         + windowManagement
-        + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions
+        + navigation + notes + calendar + emoji + ai + t3Code + quickActions + dictation + extensions
         + backup + about
 
     private static let general: [SettingsSearchEntry] = [
@@ -381,6 +381,13 @@ enum SettingsSearchCatalog {
         .init(
             .quickActionsTranslate, "Translate to",
             keywords: ["language", "locale"])
+    ]
+
+    private static let t3Code: [SettingsSearchEntry] = [
+        .init(pane: .t3Code, keywords: ["t3", "agent", "chat", "server", "pairing"]),
+        .init(.t3CodeT3Code, "Enable T3 Code", keywords: ["agent", "chat"]),
+        .init(.t3CodeServer, "Pairing link", keywords: ["connect", "code", "token", "address", "url"]),
+        .init(.t3CodeThread, "Chat thread", keywords: ["conversation", "project", "choose"])
     ]
 
     private static let dictation: [SettingsSearchEntry] = [

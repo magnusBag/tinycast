@@ -74,6 +74,7 @@ final class AppCore {
     let mcpSettings = MCPSettingsStore()
     @ObservationIgnored private(set) lazy var mcpOAuth = MCPOAuthManager()
     @ObservationIgnored private(set) lazy var mcp = MCPServerManager(oauth: mcpOAuth)
+    let t3ChatSettings = T3ChatSettings()
     let quickActionSettings = QuickActionSettingsStore()
     let customQuickActions = CustomQuickActionStore()
     let chatPresets: ChatPresetStore
@@ -283,6 +284,16 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var quickAICoordinator = QuickAICoordinator(
         chats: aiChats, settings: settings, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
+    /// Main app only: Settings pairs and picks the thread, and this holds the connection.
+    @ObservationIgnored private(set) lazy var t3ChatCoordinator = T3ChatCoordinator(
+        chat: T3ChatManager(
+            environment: .init(
+                client: T3Client(transport: T3NetworkTransport()), credentials: .keychain,
+                outbox: T3OutboxStore(
+                    file: AppPaths.applicationSupport().appending(path: "t3-outbox.json")))),
+        settings: t3ChatSettings, appIndex: appIndex, palette: palette,
+        paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
+        showMessage: { [unowned self] in self.showMessage($0, tone: $1) })
     @ObservationIgnored private(set) lazy var deepLinkCoordinator = DeepLinkCoordinator(
         scheme: AppURLScheme.current, settings: settings, hotKeys: hotKeys,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
@@ -443,6 +454,7 @@ final class AppCore {
             fileSearchCoordinator.applyPolicy()
             notesCoordinator.applyEnabled()
             aiChatCoordinator.applyEnabled()
+            t3ChatCoordinator.applySettings()
             planUsageCoordinator.applyEnabled()
             mcpCoordinator.applyEnabled()
             customQuickActions.onChange = { [weak self] _ in
@@ -994,6 +1006,12 @@ final class AppCore {
             { _ = $0.clipboardRetention },
             reproject: { $0.clipboardCoordinator.applyRetention($0.settings.clipboardRetention) })
         track(aiSettings, { _ = $0.retention }, reproject: { $0.aiChatCoordinator.applyRetention() })
+        track(
+            t3ChatSettings,
+            {
+                _ = $0.isEnabled
+                _ = $0.connection
+            }, reproject: { $0.t3ChatCoordinator.applySettings() })
         track(aiSettings, { _ = $0.launchRevisions }, reproject: { $0.applyInstalledLaunches() })
         // Settings' process flips these, so the tools they start must follow here, not in a pane.
         track(

@@ -48,8 +48,8 @@ enum DeepLinkConsentPolicy {
             .joinNextMeeting, .copyMeetingLink, .openInCalendar, .captureWindowLayout, .openInBrowser,
             .runShellCommand, .switchToPreviousRoom, .tidyCurrentRoom, .quit:
             true
-        case .quickAI, .aiChat, .calculatorHistory, .clipboardHistory, .searchEmoji, .searchFiles,
-            .searchMenuItems, .switchWindows, .switchWindowsBackwards, .createCustomCommand,
+        case .quickAI, .aiChat, .t3Chat, .calculatorHistory, .clipboardHistory, .searchEmoji,
+            .searchFiles, .searchMenuItems, .switchWindows, .switchWindowsBackwards, .createCustomCommand,
             .searchCustomCommands, .define, .mySchedule, .createEvent, .showNotes, .createNote,
             .searchNotes, .createWindowLayout, .switchRoom, .createRoom, .createQuicklink,
             .searchQuicklinks, .importQuicklinks, .exportQuicklinks, .searchSnippets, .createSnippet,
