@@ -94716,6 +94716,58 @@
         }
       }
     },
+    "Press Tab to open T3 Code Chat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke Tab, um den T3 Code-Chat zu öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa Tab para abrir el chat de T3 Code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur Tab pour ouvrir la discussion T3 Code"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabキーを押してT3 Codeチャットを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab 키를 눌러 T3 Code 채팅 열기"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Tab para abrir o chat do T3 Code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите Tab, чтобы открыть чат T3 Code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下 Tab 键打开 T3 Code 聊天"
+          }
+        }
+      }
+    },
     "Press a different shortcut." : {
       "localizations" : {
         "de" : {

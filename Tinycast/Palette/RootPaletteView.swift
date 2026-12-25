@@ -851,9 +851,8 @@ struct RootPaletteView: View {
                 // Given room last: at the default priority it would split it with the field.
                 Spacer(minLength: 0).layoutPriority(-1)
             }
-            if tabOpensChat {
-                headerGutter(width: metrics.spacing.md)
-                quickAITabHint
+            if !isCollapsed, headerAccessory?.fieldNames.isEmpty ?? true {
+                tabHint
             }
             if !isCollapsed, vm.mode == .clipboard {
                 headerGutter(width: metrics.spacing.md)
@@ -924,25 +923,37 @@ struct RootPaletteView: View {
     }
 
     /// Nothing else advertises Tab, so the launcher says where it goes.
-    private var quickAITabHint: some View {
+    @ViewBuilder private var tabHint: some View {
+        switch tabAction {
+        case .ask where vm.mode == .launcher:
+            tabHintButton("Quick AI", help: "Press Tab to ask Quick AI")
+        case .draftToThread:
+            tabHintButton("T3 Code", help: "Press Tab to open T3 Code Chat")
+        default: EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func tabHintButton(_ title: LocalizedStringKey, help: LocalizedStringKey) -> some View {
+        headerGutter(width: metrics.spacing.md)
         BarButton(chrome: .rounded, action: cycleMode) {
             HStack(spacing: metrics.spacing.sm) {
-                Text("Quick AI")
+                Text(title)
                     .font(metrics.typography.bar)
                     .foregroundStyle(Theme.Colors.textSecondary)
                 KeyCapChip(text: "⇥", style: .outline)
                     .accessibilityHidden(true)
             }
         }
-        .help("Press Tab to ask Quick AI")
+        .help(help)
     }
 
-    /// Resolved through `PaletteTabAction`, so the hint cannot promise the wrong destination.
-    private var tabOpensChat: Bool {
-        guard !isCollapsed, headerAccessory?.fieldNames.isEmpty ?? true else { return false }
-        return PaletteTabAction.resolve(
+    /// The hint and the key read the same answer, so one cannot promise what the other won't do.
+    private var tabAction: PaletteTabAction {
+        PaletteTabAction.resolve(
             mode: vm.mode, aiEnabled: settings.aiEnabled,
-            clipboardEnabled: settings.clipboardEnabled) == .ask
+            clipboardEnabled: settings.clipboardEnabled,
+            hasThread: core.t3ChatSettings.activeTarget != nil)
     }
 
     private var hidesSearchField: Bool { !isCollapsed && screen.hidesSearchField }
@@ -1571,17 +1582,9 @@ struct RootPaletteView: View {
 
     /// A ring hop leaves a step back — except the hop closing the ring on the launcher, its root.
     private func cycleMode() {
-        switch PaletteTabAction.resolve(
-            mode: vm.mode, aiEnabled: settings.aiEnabled,
-            clipboardEnabled: settings.clipboardEnabled)
-        {
-        case .carryQuery(.launcher):
-            vm.mode = .launcher
-            vm.resetNavigation()
-        case .carryQuery(let mode): vm.pushCarryingQuery(mode: mode)
-        case .freshScreen(let mode): vm.push(mode: mode)
-        case .ask: core.quickAICoordinator.ask(vm.query)
-        }
+        let action = tabAction
+        if action == .draftToThread { core.t3ChatCoordinator.chat.reconnect() }
+        vm.hop(action) { core.quickAICoordinator.ask($0) }
     }
 
     private func advanceTabFocus(backwards: Bool) {

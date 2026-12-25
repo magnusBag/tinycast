@@ -83,7 +83,141 @@ extension PaletteSuite {
             switch action {
             case .carryQuery(let next), .freshScreen(let next): next
             case .ask: .ai
+            case .draftToThread: .t3Chat
             }
+        }
+
+        // MARK: The T3 Code thread
+
+        /// Presses the key the way the palette does, with Quick AI replaced by a note of what it got.
+        @MainActor
+        private final class Desk {
+            let state = PaletteState()
+            var aiEnabled = true
+            var clipboardEnabled = true
+            var hasThread = true
+            private(set) var asked: [String] = []
+
+            func tab() {
+                let action = PaletteTabAction.resolve(
+                    mode: state.mode, aiEnabled: aiEnabled, clipboardEnabled: clipboardEnabled,
+                    hasThread: hasThread)
+                state.hop(action) {
+                    asked.append($0)
+                    state.push(mode: .ai)
+                }
+            }
+
+            @discardableResult
+            func type(_ text: String) -> Self {
+                state.query = text
+                return self
+            }
+        }
+
+        @Test(arguments: [
+            (true, true, [PaletteMode.t3Chat, .ai, .clipboard, .launcher]),
+            (false, true, [.t3Chat, .clipboard, .launcher]),
+            (true, false, [.t3Chat, .ai, .launcher]),
+            (false, false, [.t3Chat, .launcher])
+        ])
+        @MainActor func theThreadComesBeforeEveryOtherStop(
+            _ aiEnabled: Bool, _ clipboardEnabled: Bool, _ stops: [PaletteMode]
+        ) {
+            let desk = Desk()
+            desk.aiEnabled = aiEnabled
+            desk.clipboardEnabled = clipboardEnabled
+            for _ in 1...2 {
+                for stop in stops {
+                    desk.tab()
+                    #expect(desk.state.mode == stop)
+                }
+                #expect(!desk.state.canGoBack, "closing the ring never grows the stack")
+            }
+        }
+
+        @Test @MainActor func withoutAThreadTabAsksQuickAIAsBefore() {
+            let desk = Desk().type("why is the sky blue")
+            desk.hasThread = false
+            desk.tab()
+            #expect(desk.state.mode == .ai)
+            #expect(desk.asked == ["why is the sky blue"])
+            #expect(
+                PaletteTabAction.resolve(mode: .t3Chat, aiEnabled: true, clipboardEnabled: true)
+                    == .carryQuery(.launcher))
+        }
+
+        @Test @MainActor func theTypedTextArrivesAsADraftWithTheCaretBehindIt() {
+            let desk = Desk().type("water the beds")
+            let caret = desk.state.queryRewriteToken
+            desk.tab()
+            #expect(desk.state.mode == .t3Chat)
+            #expect(desk.state.query == "water the beds")
+            #expect(desk.state.queryRewriteToken != caret)
+            #expect(desk.asked.isEmpty)
+        }
+
+        @Test @MainActor func textThatOnlyPassesThroughReachesTheNextStop() {
+            let desk = Desk().type("water the beds")
+            desk.tab()
+            desk.tab()
+            #expect(desk.asked == ["water the beds"])
+            #expect(desk.state.pop())
+            #expect(desk.state.query.isEmpty, "Quick AI has it now")
+
+            let withoutAI = Desk().type("invoice")
+            withoutAI.aiEnabled = false
+            withoutAI.tab()
+            withoutAI.tab()
+            #expect(withoutAI.state.mode == .clipboard)
+            #expect(withoutAI.state.query == "invoice")
+        }
+
+        @Test @MainActor func aDraftStaysWithTheThread() {
+            let desk = Desk()
+            desk.tab()
+            desk.type("half a message").tab()
+            #expect(desk.asked == [""], "an unsent message is never asked elsewhere")
+            desk.tab()
+            #expect(desk.state.query.isEmpty)
+            desk.tab()
+            #expect(desk.state.query.isEmpty)
+            desk.tab()
+            #expect(desk.state.query == "half a message")
+        }
+
+        @Test @MainActor func aDraftAndTheTypedTextAreBothKept() {
+            let desk = Desk()
+            desk.tab()
+            desk.type("half a message").state.prepare(mode: .launcher)
+            desk.type("water the beds").tab()
+            #expect(desk.state.query == "half a message water the beds")
+            desk.tab()
+            #expect(desk.asked == ["water the beds"])
+            #expect(desk.state.pop())
+            #expect(desk.state.query == "half a message")
+        }
+
+        @Test @MainActor func goingBackAndForthNeverDoublesTheText() {
+            let desk = Desk().type("water")
+            desk.tab()
+            #expect(desk.state.pop())
+            #expect(desk.state.query == "water")
+            desk.tab()
+            #expect(desk.state.query == "water")
+            desk.type("water the beds")
+            #expect(desk.state.pop())
+            #expect(desk.state.query == "water")
+            desk.tab()
+            #expect(desk.state.query == "water the beds")
+        }
+
+        @Test @MainActor func aSentOrClearedDraftDoesNotReturn() {
+            let desk = Desk().type("water the beds")
+            desk.tab()
+            desk.type("").state.prepare(mode: .launcher)
+            desk.tab()
+            #expect(desk.state.query.isEmpty)
         }
     }
 }

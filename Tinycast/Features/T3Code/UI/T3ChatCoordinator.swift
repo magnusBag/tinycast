@@ -29,7 +29,7 @@ final class T3ChatCoordinator {
     func applySettings() {
         let isEnabled = settings.isEnabled
         appIndex.setCommandsVisible([.t3Chat], isEnabled)
-        chat.use(isEnabled ? settings.connection?.target : nil)
+        chat.use(settings.activeTarget)
         if isEnabled {
             reconnectOnWake()
         } else {

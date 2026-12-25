@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tab rings the three surfaces a reader opens directly; a sub-screen exits to the launcher.
+/// Tab rings the surfaces a reader opens directly; a sub-screen exits to the launcher.
 enum PaletteTabAction: Equatable {
     /// The typed text rides along, because both ends narrow their own list by the same query.
     case carryQuery(PaletteMode)
@@ -8,11 +8,18 @@ enum PaletteTabAction: Equatable {
     case freshScreen(PaletteMode)
     /// The typed text is the question, so chat opens on the answer rather than an empty composer.
     case ask
+    /// The typed text becomes a draft: a message to the T3 Code thread starts real work.
+    case draftToThread
 
-    static func resolve(mode: PaletteMode, aiEnabled: Bool, clipboardEnabled: Bool) -> Self {
+    static func resolve(
+        mode: PaletteMode, aiEnabled: Bool, clipboardEnabled: Bool, hasThread: Bool = false
+    ) -> Self {
         switch mode {
+        case .launcher where hasThread: return .draftToThread
+        case .t3Chat where !hasThread: return .carryQuery(.launcher)
+        // The thread is a stop before the others, so Tab goes on as if from the launcher.
         // A stop that is off leaves the ring, so Tab skips it rather than opening nothing.
-        case .launcher:
+        case .launcher, .t3Chat:
             if aiEnabled { return .ask }
             return clipboardEnabled ? .carryQuery(.clipboard) : .carryQuery(.launcher)
         case .ai:

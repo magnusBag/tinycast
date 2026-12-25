@@ -20,6 +20,9 @@ final class T3ChatSettings {
         didSet { if connection != oldValue { persistConnection() } }
     }
 
+    /// The thread to follow. Without one the chat is no stop for Tab in the launcher.
+    var activeTarget: T3ChatTarget? { isEnabled ? connection?.target : nil }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         isEnabled = defaults.bool(forKey: Key.isEnabled)
