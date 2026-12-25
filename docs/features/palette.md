@@ -107,13 +107,15 @@ its pins and [Search Quicklinks](quicklinks.md) lands on the row a prompt names.
 | `.dictionary`          | `DictionaryScreen`          | `DictionaryEntryView` (see [dictionary.md](dictionary.md))                                               |
 | `.extensionCommand`    | `ExtensionScreen`           | `ExtensionScreenView` (see [launcher.md](launcher.md#extension-commands))                                |
 
-**Tab rings the three surfaces a reader opens directly: launcher → AI chat → clipboard → launcher**,
+**Tab rings the surfaces a reader opens directly: launcher → T3 Code chat → AI chat → clipboard →
+launcher**, and Shift-Tab takes the same step,
 unless the screen claims it through `tab(at:backwards:)` (native editors and an extension's Form walk
 their own fields), or
 the selected row declares arguments, in which case it walks those fields first (see
 below); every other mode stays off the ring, and is reached by a command or a global hotkey, with
 Uninstall only from a launcher app's Actions menu, scoped to that app. Chat is skipped whole when
-`aiEnabled` is off, which leaves the launcher ↔ clipboard flip the ring replaced.
+`aiEnabled` is off, which leaves the launcher ↔ clipboard flip the ring replaced. The T3 Code chat is a
+stop only while `T3ChatSettings.activeTarget` names a thread: the feature is on, paired and has one chosen.
 
 **`PaletteState.showsForm` says a form owns the keyboard.** A native editor is a mode of its own, but an
 extension draws a List and a Form inside one mode, so `ExtensionCoordinator` sets `showsExtensionForm`
@@ -186,8 +188,8 @@ pops, a root one closes), so `backHelp` says which, rather than promising a step
 a close. It lights to `textPrimary` under the pointer over `Theme.Duration.hover`, and
 `HeaderBackButton` keeps that hover state to itself so the header around it never re-renders.
 
-The launcher advertises the first hop in the header: `Quick AI` beside a ⇥ key cap.
-It is drawn only when Tab really would open Quick AI, a condition read
+The launcher advertises the first hop in the header: `T3 Code` or `Quick AI` beside a ⇥ key cap.
+It is drawn only when Tab really would open that chat, a condition read
 back out of `PaletteTabAction` rather than restated, so a hint can never promise a destination the
 key does not go to: an argument field to walk takes Tab first, and the hint steps aside for it.
 
@@ -199,10 +201,16 @@ dropped into a filter matches nothing. `.ask` is its own case rather than a `car
 the text is submitted, not seeded, and the hint reads the case back out (`== .ask`) instead of
 restating the rule.
 
+**To the T3 Code chat the text goes as a `.draftToThread`, never sent**, because a message there starts
+real work. `ThreadDraft` holds that chat's unsent text while another screen is open, and typed text is
+added after it. Text that only passes through, unchanged, moves on with the next Tab just as it would
+have from the launcher, so Tab twice still asks Quick AI. A draft the user wrote or changed stays with the
+thread instead. It lives in memory, so quitting the app drops it.
+
 **A ring hop is a step, so Escape walks back out the way Tab came in**: launcher → chat → clipboard
 takes two presses to unwind, and the back chevron's tooltip stops promising a step it cannot take.
 The launcher is the ring's root, so the hop that closes the ring resets the stack instead of stacking
-a third screen; ringing round forever therefore never grows the stack past two.
+another screen; ringing round forever therefore never grows the stack past three.
 
 ### Inline row arguments
 

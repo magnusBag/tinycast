@@ -39,6 +39,7 @@ final class PaletteState {
     @ObservationIgnored var launchingEntryID: String?
     @ObservationIgnored private var restoredRow: (index: Int, launcherRowID: String?)?
     var restoredSelection: Int? { restoredRow?.index }
+    @ObservationIgnored private var threadDraft = ThreadDraft()
     var selection: Int = 0
     var selectedWidget: LauncherWidget?
     /// True while an IME holds marked text, which leaves `query` empty. The panel publishes it.
@@ -165,20 +166,23 @@ final class PaletteState {
         resetToken = UUID()
     }
 
-    func push(mode: PaletteMode) {
+    func push(mode: PaletteMode, carrying typed: String = "") {
         if !self.mode.isNativeEditor {
             backStack.append(
                 PaletteFrame(
                     mode: self.mode, query: query, selection: selection,
                     launcherRowID: self.mode == .launcher ? launchingEntryID : nil))
         }
-        replace(mode: mode)
+        openScreen(mode, carrying: typed)
+        resetToken = UUID()
     }
 
     func pop(preservingSelection: Bool = false) -> Bool {
         guard let frame = backStack.popLast() else { return false }
+        _ = passThreadText()
         openScreen(frame.mode)
-        query = frame.query
+        // The thread's own draft can be newer than the one it was left with.
+        if frame.mode != .t3Chat { query = frame.query }
         selection = frame.selection
         if preservingSelection || frame.mode == .launcher {
             restoredRow = (selection, frame.launcherRowID)
@@ -194,6 +198,34 @@ final class PaletteState {
         self.mode = mode
     }
 
+    /// Takes one Tab. Asking belongs to Quick AI, so it is handed the text.
+    func hop(_ action: PaletteTabAction, ask: (String) -> Void) {
+        let leavesThread = mode == .t3Chat
+        // A draft stays with its thread; text that only passed through goes on to the next stop.
+        let text = leavesThread ? passThreadText() ?? "" : query
+        switch action {
+        case .draftToThread: push(mode: .t3Chat, carrying: text)
+        case .ask: ask(text)
+        case .freshScreen(let next): push(mode: next)
+        case .carryQuery(.launcher) where leavesThread:
+            prepare(mode: .launcher)
+            rewriteQuery(text)
+        case .carryQuery(let next) where leavesThread:
+            push(mode: next)
+            rewriteQuery(text)
+        case .carryQuery(.launcher):
+            mode = .launcher
+            resetNavigation()
+        case .carryQuery(let next): pushCarryingQuery(mode: next)
+        }
+    }
+
+    private func passThreadText() -> String? {
+        guard mode == .t3Chat, let typed = threadDraft.pass(query) else { return nil }
+        query = threadDraft.text
+        return typed
+    }
+
     /// The search field is one line, so pasted line breaks become spaces; true when it rewrote.
     func collapseQueryLineBreaks() -> Bool {
         guard query.contains(where: \.isNewline) else { return false }
@@ -206,9 +238,12 @@ final class PaletteState {
         backStack.removeAll()
     }
 
-    private func openScreen(_ mode: PaletteMode) {
+    private func openScreen(_ mode: PaletteMode, carrying typed: String = "") {
+        if self.mode == .t3Chat { threadDraft.keep(query) }
         self.mode = mode
-        query = ""
+        query = mode == .t3Chat ? threadDraft.open(carrying: typed) : ""
+        // The caret goes after the draft; a selected one would be typed over.
+        if !query.isEmpty { queryRewriteToken = UUID() }
         selection = 0
         isComposing = false
         isEditingField = false

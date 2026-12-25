@@ -76,6 +76,17 @@ extension T3CodeSuite {
             #expect(vault.stored.withLock { $0.count } == 1)
         }
 
+        @Test func onlyAChosenThreadOnAnEnabledChatIsActive() async {
+            settings.isEnabled = true
+            #expect(settings.activeTarget == nil)
+            await pair()
+            #expect(settings.activeTarget == nil)
+            settings.connection?.threadID = T3Sample.thread
+            #expect(settings.activeTarget?.threadID == T3Sample.thread)
+            settings.isEnabled = false
+            #expect(settings.activeTarget == nil)
+        }
+
         @Test func aBareCodeNeedsAnAddress() async {
             await pair("ONE")
             #expect(session.problem != nil)

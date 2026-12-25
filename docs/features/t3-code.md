@@ -3,7 +3,8 @@
 A palette chat with one thread on the user's own [T3 Code](https://github.com/pingdotgg/t3code) server.
 It is the same conversation T3 Code shows: what is typed here appears there, and a reply shows up in
 both. **Settings → T3 Code** pairs the Mac and picks the thread; the `T3 Code Chat` command
-(`command:t3-chat`) opens it. This feature exists only in this fork.
+(`command:t3-chat`) opens it, and so does Tab in the launcher once a thread is
+chosen. This feature exists only in this fork.
 
 ## Invariants
 
@@ -51,6 +52,9 @@ fields or events it does not know are ignored.
 `T3ChatScreen` uses the palette's search field as the composer and `ChatTranscriptView` for the thread.
 `T3Transcript` maps the thread to `ChatMessage`: the last 80 messages, failed runs, undelivered messages
 and a shortened version of notes that other agents wrote into the thread. Tool calls stay in T3 Code.
+
+Tab in the launcher opens it with the typed text as an unsent draft, and Tab again goes on to Quick AI.
+See [palette.md](palette.md#navigation) for where a draft goes.
 
 While a question is open its options are the rows: ↑ and ↓ move, ↵ or ⌘1 to ⌘9 answers, and typed text
 answers in the user's own words. Where several can be chosen, ↵ ticks and ⌘↵ sends.

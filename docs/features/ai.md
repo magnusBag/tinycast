@@ -7,7 +7,8 @@ Chat is the first consumer and [Quick Actions](quick-actions.md) the second; the
 depends on neither, and Quick Actions carries its own route rather than borrowing this one.
 
 Chat has two surfaces over one history. **Quick AI** is the palette screen: Tab from the launcher
-asks what you typed, and the answer appears in place. **AI Chat** is a window: saved conversations
+asks what you typed, and the answer appears in place. With a [T3 Code](t3-code.md) thread chosen, that
+chat is the first stop and a second Tab asks Quick AI. **AI Chat** is a window: saved conversations
 in a sidebar on the left, the open one on the right, and a composer at the bottom with the model
 picker. ⌘J hands a Quick AI conversation to the window.
 
@@ -498,7 +499,7 @@ a debug description written for a log, so each case maps to a plain sentence ins
 
 The built-in `Quick AI` launcher command enters `AIScreen`, and carries a bindable global shortcut
 (`HotKeyAction.command(.quickAI)`) that does the same thing from any app; Tab from the launcher is the
-third way in. Settings → AI holds the recorder and a checkbox for the command's place in launcher
+third way in, after the T3 Code chat where that is on. Settings → AI holds the recorder and a checkbox for the command's place in launcher
 search, beside `AI Chat`'s; either shortcut keeps working while its command is hidden, and does
 nothing at all while the feature is off. The palette search field becomes the single-line composer.
 The footer pill and Return are one action, `activate`: Send, or Stop while a response streams; an
